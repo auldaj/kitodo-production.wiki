@@ -97,27 +97,27 @@ grant all on kitodo.* to 'kitodo'@'localhost';
 exit;
 ```
 
-Anschließend laden Sie die Datenbankinhaltsvorlage herunter und laden sie in die Datenbank:
+Then download the database content template and load it into the database:
 
 ```sh
 wget https://github.com/kitodo/kitodo-production/releases/download/kitodo-production-3.4.0/kitodo_3-4-0.sql
 mysql -u kitodo -pkitodo -D kitodo < kitodo_3-4-0.sql
 ```
 
-Folgende Fehler müssen zurzeit bei einer Installation manuell behoben werden:
+The following errors currently have to be corrected manually during an installation:
 
 Schema-validation: missing table [client_x_listColumn] https://github.com/kitodo/kitodo-production/issues/3998
-    
+
 Flyway migration is failing https://github.com/kitodo/kitodo-production/issues/3810
 
-## 7. LDAP für Samba vorbereiten
+## 7. Prepare LDAP for Samba
 
-Laden Sie das Samba-Schema in LDAP:
+Load the Samba-Schema into LDAP:
 
     wget https://raw.githubusercontent.com/zentyal/samba/master/examples/LDAP/samba.ldif
     cat samba.ldif | sudo ldapadd -Q -Y EXTERNAL -H  ldapi:///
 
-Erstellen Sie im LDAP einen Eintrag für die Gruppe der Production-Benutzenden. Erstellen Sie dazu eine Datei `users.ldif` mit folgendem Inhalt:
+Create an entry in the LDAP for the group of production users. To do this, create a file users.ldifwith the following content:
 
 ```ldif
 dn: ou=users,dc=nodomain
@@ -125,23 +125,24 @@ objectClass: organizationalUnit
 ou: users
 ```
 
-Die Datei laden Sie in LDAP mit:
+Load the file into LDAP with:
 
     ldapadd -x -D cn=admin,dc=nodomain -w 'LDAP-Admin-Passwort' < users.ldif
 
-Ermitteln Sie die Gruppennummer für alle Benutzenden:
+Determine the group number for all users:
 
     grep users /etc/group
 
-Es handelt sich um die Zahl zwischen dem zweiten und dritten Doppelpunkt. (Meistens ist das die 100.)
+It is the number between the second and third colon. (Most of the time this is 100.)
 
-Ermitteln Sie die höchste vergebene Benutzendennummer. Betrachten Sie dazu die Datei `/etc/passwd`.
+Determine the highest assigned user number. For this, look at the file `/etc/passwd`.
 
     less /etc/passwd
 
-Jede Zeile entspricht einem Benutzendenkonto. Die Benutzendennummer steht zwischen dem zweiten und dritten Doppelpunkt (die erste der beiden Zahlen). Alle Benutzenden, die keine Systemkonten sind, haben eine Benutzendennummer ab 1000 aufsteigend. Suchen Sie die erste Zahl größer als 1000, die _nicht mehr_ vorkommt. Dies ist die nächste _freie_ Benutzendennummer. Die Anzeige beenden Sie mit einem Druck auf die Taste <kbd>Q</kbd>.
+Each row corresponds to a user account. The user number is between the second and third colon (the first of the two numbers). All users who are not system accounts have a user number from 1000 upwards. Find the first number greater than 1000 that _no longer_ occurs. This is the next _free_ user number. End the display by pressing the button <kbd>Q</kbd>.
 
-Erstellen Sie eine Datei `nextfreeunixid.ldif` mit folgendem Inhalt. Setzen Sie dabei die ermittelten Angaben ein:
+Create a file `nextfreeunixid.ldif` with the following content. Enter the information you found:
+
 ```ldif
 dn: cn=NextFreeUnixId,dc=nodomain
 objectClass: inetOrgPerson
@@ -153,13 +154,15 @@ uidNumber: #die nächste freie Benutzendennummer#
 gidNumber: #die ermittelte Gruppennummer#
 homeDirectory: /dev/null
 ```
-Die Datei laden Sie in LDAP mit:
+
+Load the file into LDAP with:
 
     ldapadd -x -D cn=admin,dc=nodomain -w 'LDAP-Admin-Passwort' < nextfreeunixid.ldif
 
-## 8. Samba konfigurieren
+## 8. Samba configuration
 
-Bearbeiten Sie die Datei `/etc/samba/smb.conf`, sodass sie folgendes enthält:
+Edit the file `/etc/samba/smb.conf` so that it contains the following:
+
 ```smb.conf
 [global]
 workgroup = KITODO
