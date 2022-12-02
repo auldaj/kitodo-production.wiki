@@ -1,4 +1,4 @@
-## overview
+## Contents
 1. [Preliminary steps](#1-preliminary-steps)  
 2. [Install software packages](#2-install-software-packages)  
 3. [Determine Root Distinguished Name](#3-determin-root-distinguished-name)  
@@ -46,17 +46,17 @@ Using the command
 
     sudo slapcat
 
-we can view the contents of the LDAP server. The entries are separated by blank lines. Here we find the generated Root Distinguished Name (RDN) in the entry with the property `objectClass:top` under the key `dn`.
+you can view the contents of the LDAP server. The entries are separated by blank lines. Here you will find the generated Root Distinguished Name (RDN) in the entry with the property `objectClass:top` under the key `dn`.
 
 If you are setting up a test system that doesn't need a DNS name, use `dc=nodomain` as the RDN. The LDAP admin user has the Common Name (CN) `cn=admin,dc=nodomain`. This information is also used in these installation instructions. If you are installing the server on your network, it will say something like `dc=rz,dc=example,dc=de`. Then use this string instead of `dc=nodomain` later in the installation instructions.
 
-## 4. Name Service Switch installieren
+## 4. Install name service switch
 
-Nun installieren wir noch die Name-Service-Switch-LDAP-Bibliothek:
+Now install the Name Service Switch LDAP library:
 
     sudo apt-get install libnss-ldap
 
-Während der Installation werden Sie nach einigen Einstellungen gefragt:
+During the installation you will be asked for some settings:
 
 | | |
 --- | ---
@@ -66,14 +66,14 @@ Während der Installation werden Sie nach einigen Einstellungen gefragt:
 **Make local root database admin:** | No
 **Does the LDAP server require login?** | No
 
-Falls Sie diesen Schritt wiederholen wollen oder müssen, geben Sie dazu nacheinander die beiden folgenden Kommandos ein:
+If you want or have to repeat this step, enter the following two commands one after the other:
 
     sudo apt-get purge libnss-ldap
     sudo apt-get install libnss-ldap
 
-## 5. ElasticSearch installieren
+## 5. Install ElasticSearch
 
-Beachten Sie, dass Sie ElasticSearch Version 7 installieren müssen. 
+Note that you must install ElasticSearch version 7. 
 
 ```sh
 export JAVA_HOME=/usr/lib/jvm/default-java
@@ -85,9 +85,9 @@ sudo systemctl enable elasticsearch
 sudo systemctl start elasticsearch
 ```
 
-## 6. Datenbank vorbereiten
+## 6. Prepare database
 
-Während die Digitalisierungsdaten in Dateien auf dem Datenbereitstellungspunkt gespeichert werden, werden die Prozessdaten (Projekte, Mitarbeiter, Fortschritt von Objekten im Workflow usw.) in einer Datenbank gespeichert. Sie müssen eine Datenbank auf dem MySQL-Server erstellen und den Zugriff für Production konfigurieren.
+While the digitisation data is stored in files on the data staging point, the data for system processes (projects, employees, progress of objects in the workflow, etc.) is stored in a database. You need to create a database on the MySQL server and configure access for Production.
 
 ```sql
 sudo mysql
