@@ -1,13 +1,13 @@
 ## overview
 1. [Preliminary steps](#1-preliminary-steps)  
 2. [Install software packages](#2-install-software-packages)  
-3. [Root Distinguished Name ermitteln](#3-root-distinguished-name-ermitteln)  
+3. [Determine Root Distinguished Name](#3-determin-root-distinguished-name)  
 4. [Install name service switch](#4-install-name-service-switch)  
 5. [Install ElasticSearch](#5-install-elasticsearch)  
 6. [Prepare database](#6-prepare-database)  
 7. [Preapare LDAP for Samba](#7-prepare-ldap-for-samba)  
 8. [Configure Samba](#8-configure-samba)  
-9. [Programmordner und -dateien erstellen](#9-programmordner-und--dateien-erstellen)  
+9. [Create program folders and files](#9-create-program-folders-and-files)  
 10. [Configure scripts](#10-configure-scripts)  
 11. [Configure Tomcat](#11-configure-tomcat)  
 12. [Configure log rotation](#12-configure-log-rotation)  
@@ -33,22 +33,22 @@ The set up of data storage is is highly dependent on the hardware and networks u
 
 ## 2. Install software packages
 
-Installieren Sie mit der Paketverwaltung Tomcat 9, MySQL, ImageMagick, LDAP incl. Utils, Samba, den Apache Webserver und den Jakarta Connector. Für die Installation benötigen wir außerdem HTTPS-Unterstützung für Apt, Unzip und das Tool dos2unix. Während der Installation werden Sie nach dem Passwort für den LDAP-Server gefragt. Das Passwort wird von Production unverschlüsselt in der Datenbank gespeichert. Wählen Sie kein wertvolles Passwort.
+Install Tomcat 9, MySQL, ImageMagick, LDAP incl. Utils, Samba, the Apache web server and the Jakarta Connector with package manager. For the installation you will also need HTTPS support for apt, unzip and the dos2unix tool. During the installation you will be asked for the password for the LDAP server. Production stores the password unencrypted in the database. Don't choose a private/valuable password.
 
 ```sh
 sudo apt-get update
 sudo apt-get install tomcat9 mysql-server imagemagick slapd ldap-utils samba apt-transport-https unzip dos2unix
 ```
 
-## 3. Root Distinguished Name ermitteln
+## 3. Determing Root Distinguished Name
 
-Mit dem Kommando
+Using the command
 
     sudo slapcat
 
-können wir den Inhalt des LDAP-Servers anzeigen. Die Einträge sind durch Leerzeilen getrennt. Hier finden wir den erzeugten Root Distinguished Name (RDN) im Eintrag mit der Eigenschaft `objectClass:top` unter dem Schlüssel `dn`.
+we can view the contents of the LDAP server. The entries are separated by blank lines. Here we find the generated Root Distinguished Name (RDN) in the entry with the property `objectClass:top` under the key `dn`.
 
-Wenn Sie ein Testsystem einrichten, das keinen DNS-Namen erhalten soll, wird als RDN `dc=nodomain` verwendet. Der LDAP-Admin-Benutzer hat den Common Name (CN) `cn=admin,dc=nodomain`. Diese Angaben werden auch in dieser Installationsanleitung verwendet. Wenn Sie den Rechner in Ihrem Netzwerk installieren, wird hier etwas wie `dc=rz,dc=example,dc=de` stehen. Benutzen Sie dann diese Zeichenkette anstelle von `dc=nodomain` im weiteren Verlauf der Installationsanleitung.
+If you are setting up a test system that doesn't need a DNS name, use `dc=nodomain` as the RDN. The LDAP admin user has the Common Name (CN) `cn=admin,dc=nodomain`. This information is also used in these installation instructions. If you are installing the server on your network, it will say something like `dc=rz,dc=example,dc=de`. Then use this string instead of `dc=nodomain` later in the installation instructions.
 
 ## 4. Name Service Switch installieren
 
