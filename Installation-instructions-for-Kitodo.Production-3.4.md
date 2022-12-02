@@ -8,30 +8,30 @@
 7. [Preapare LDAP for Samba](#7-prepare-ldap-for-samba)  
 8. [Configure Samba](#8-configure-samba)  
 9. [Programmordner und -dateien erstellen](#9-programmordner-und--dateien-erstellen)  
-10. [Skripte konfigurieren](#10-skripte-konfigurieren)  
-11. [Tomcat konfigurieren](#11-tomcat-konfigurieren)  
-12. [Logrotation konfigurieren](#12-logrotation-konfigurieren)  
-13. [Visuelle Konfiguration](#13-visuelle-konfiguration)  
+10. [Configure scripts](#10-configure-scripts)  
+11. [Configure Tomcat](#11-configure-tomcat)  
+12. [Configure log rotation](#12-configure-log-rotation)  
+13. [Visual configuration](#13-visual-configuration)  
 
 ## 1. Preliminary Steps
 
-### 1a) Host-Konfiguration überprüfen
+### 1a) Check host configuration
 
-Prüfen Sie vor der Installation mit dem Kommando
+Check before installing with the command
 
     sudo hostname -f
 
-ob der vollqualifizierte Domainname (FQDN) dem geplanten Servernamen entspricht. Dieser wird während der LDAP-Installation für die Bildung des Root Distinguished Name (RDN) und die Basiskonfiguration des LDAP genutzt, was sich später nur umständlich korrigieren lässt. Hier sollte der FQDN, z.B. `rechnername.rz.example.de`, angezeigt werden, nicht bloß `rechnername`. Wenn nicht, konfigurieren Sie zuerst `/etc/hosts` richtig.
+whether the fully qualified domain name (FQDN) corresponds to the planned server name. This is used during the LDAP installation to form the Root Distinguished Name (RDN) and the basic configuration of the LDAP, which can only be corrected later with great effort. Here the FQDN, eg `servername.rz.example.com`, should be displayed, not just `servername`. If not, configure `/etc/hostsproperly` first. 
 
-### 1b) Datenpartition bereitstellen
+### 1b) Setup the data partition
 
-Die Digitalisierung erzeugt viele Daten. In der Regel werden diese Daten auf einer eigenen Partition gespeichert, bei der es sich wahrscheinlich um ein Netzwerkgerät (auch bekannt als NAS) handelt. Mit dem folgenden Befehl erstellen wir einen Einhängepunkt für die Datenpartition als `/mnt/data`:
+Digitisation generates a lot of data. Typically, this data is stored on its own partition, which is likely a network device (eg NAS). With the following command we create a mount point for the data partition as `/mnt/data`:
 
     sudo mkdir /mnt/data
 
-Wie der Datenspeicher bereitgestellt wird, hängt stark von der verwendeten Hardware und den verwendeten Netzwerken ab. Wenn Sie eine Datenpartition verwenden möchten, stellen Sie sicher, dass die Datenpartition am angegebenen Bereitstellungspunkt bereitgestellt ist. Jetzt ist es ein guter Moment, um zu überlegen, ob Sie LVM einrichten möchten.
+The set up of data storage is is highly dependent on the hardware and networks used. If you want to use a data partition, ensure that the data partition is mounted on the specified mount point. Now is a good time to consider whether you would like to set up LVM.
 
-## 2. Softwarepakete installieren
+## 2. Install software packages
 
 Installieren Sie mit der Paketverwaltung Tomcat 9, MySQL, ImageMagick, LDAP incl. Utils, Samba, den Apache Webserver und den Jakarta Connector. Für die Installation benötigen wir außerdem HTTPS-Unterstützung für Apt, Unzip und das Tool dos2unix. Während der Installation werden Sie nach dem Passwort für den LDAP-Server gefragt. Das Passwort wird von Production unverschlüsselt in der Datenbank gespeichert. Wählen Sie kein wertvolles Passwort.
 
