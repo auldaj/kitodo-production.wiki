@@ -11,7 +11,7 @@
 10. [Configure scripts](#10-configure-scripts)  
 11. [Configure Tomcat](#11-configure-tomcat)  
 12. [Configure log rotation](#12-configure-log-rotation)  
-13. [Visual configuration](#13-visual-configuration)  
+13. [Configuration in the front end](#13-visual-configuration)  
 
 ## 1. Preliminary Steps
 
@@ -235,7 +235,7 @@ sudo chmod 544 scripts/*.sh
 cd
 ```
 
-Ändern Sie die Datei `/usr/local/kitodo/scripts/script_createDirUserHome.sh` wie folgt:
+Edit the file `/usr/local/kitodo/scripts/script_createDirUserHome.sh` as follows:
 ```sh
 #!/bin/sh
 User="$1"
@@ -247,7 +247,7 @@ sudo /bin/chown $User "$Home"
 sudo /bin/chgrp tomcat9 "$Home"
 ```
 
-Ändern Sie die Datei `sudo nano /usr/local/kitodo/scripts/script_createSymLink.sh` wie folgt:
+Edit the file `sudo nano /usr/local/kitodo/scripts/script_createSymLink.sh` as follows:
 ```sh
 #!/bin/sh
 Source="$1"
@@ -258,7 +258,7 @@ User="$3"
 sudo /bin/chown -R $User "$Source"
 ```
 
-Erstellen Sie mit dem Kommando `sudo visudo -f /etc/sudoers.d/kitodo` eine Datei mit folgendem Inhalt:
+Create a file with the command `sudo visudo -f /etc/sudoers.d/kitodo` and the following content:
 ```sudoers
 User_Alias TOMCAT_USER = tomcat9
 
@@ -269,27 +269,27 @@ Cmnd_Alias CHGRP_USERS = /bin/chgrp tomcat9 /usr/local/kitodo/users/*
 TOMCAT_USER ALL=NOPASSWD: CHOWN_METADATA, CHOWN_USERS, CHGRP_USERS
 ```
 
-## 11. Tomcat konfigurieren
+## 11. Configure Tomcat
 
-Passen Sie die Default-Einstellungen des Tomcat, `/etc/default/tomcat9` an:
-Ergänzen Sie die Zeile `JAVA_OPTS`, um dem Tomcat mehr Arbeitsspeicher (4G, davon 256m für den Programmcode) zu geben:
+Adjust the default Tomcat settings, `/etc/default/tomcat9`:
+Add the following `JAVA_OPTS` line in order to give Tomcat more RAM (4G, of which 256m for the program code):
 
     JAVA_OPTS="-Djava.awt.headless=true -XX:+UseConcMarkSweepGC -Xmx4G -XX:MaxPermSize=256m"
 
-Wenn `systemd` im `ProtectSystem`-Modus `full` oder `strict` läuft (neuere Linux-Distributionen), muss der Schreibzugriff auf die Verzeichnishierarchie unter `/usr/local/kitodo/` freigegeben werden, indem in der Datei `/lib/systemd/system/tomcat9.service` im Abschnitt `[Service]` die Zeile `ReadWritePaths=/usr/local/kitodo/` hinzugefügt wird. (Die Zeile `ReadWritePaths=` wird für jeden freizugebenden Pfad wiederholt.)
+When running `systemd` in `full` or `strict` `ProtectSystem` mode (newer Linux distributions), write access to the directory hierarchy must be enabled under `/usr/local/kitodo/` by adding the line `ReadWritePaths=/usr/local/kitodo/ReadWritePaths=` to the file `/lib/systemd/system/tomcat9.service` in the `[Service]` section. (Repeat the line for each shared path.)
 
-Starten Sie danach den Tomcat neu:
+After that, restart Tomcat:
 
     sudo systemctl daemon-reload
     sudo service tomcat9 restart
 
-Installieren Sie die Webanwendung:
+Install the web application:
 
     sudo cp kitodo-3.4.0.war /var/lib/tomcat9/webapps/kitodo##3.4.0.war
 
-## 12. Logrotation konfigurieren
+## 12. Configure log rotation
 
-Erstellen Sie die Datei `/etc/logrotate.d/kitodo` z.B. mit folgendem Inhalt:
+Create the file `/etc/logrotate.d/kitodo` eg with the following contents:
 ```logrotate
 /usr/local/kitodo/logs/kitodo.log {
     copytruncate
@@ -304,14 +304,14 @@ Erstellen Sie die Datei `/etc/logrotate.d/kitodo` z.B. mit folgendem Inhalt:
  }
 ```
 
-## 13. Visuelle Konfiguration
-Sie erreichen die Webanwendung im WWW-Browser unter der Adresse: `http://`_host_`:8080/kitodo`. Melden Sie sich mit dem Benutzernamen `testadmin` und dem Passwort `test` an.
+## 13. Configuration in the front end
+You can reach the web application in a browser at the address: `http://`_host_`:8080/kitodo`. Sign in with the username `testadmin` and password `test`.
 
-### 13a) Indexaufbau
-Es öffnet sich die Seite System – Indexierung. Erzeugen Sie das ElasticSearch-Mapping und indexieren Sie den gesamten Index komplett.
+### 13a) Build the search index
+The System-Indexing page will open. Generate the ElasticSearch Mapping and fully index the whole index.
 
-### 13b) LDAP-Konfiguration
-Wechseln Sie dann über das Hauptmenü, den “Zauberwürfel” rechts oben, zu _Benutzer_. Erstellen Sie mit dem “Neu”-Button einen neuen LDAP-Server mit folgenden Einstellungen:
+### 13b) Configure LDAP
+Then switch to Users via the main menu which you'll find by clicking the Rubik's cube icon, top right. Create a new LDAP server with the following settings using the “New” button:
 
 | | |
 --- | ---
@@ -320,21 +320,21 @@ nextFreeUnixIdPattern | `cn=NextFreeUnixId,dc=nodomain `
 URL | `ldap://localhost:389/`
 Manager password | _LDAP-Admin-Passwort_
 
-Wechseln Sie zum Tab “LDAP-Gruppen”. Ermitteln Sie den Secure Identifier (SID) mit dem Kommando:
+Switch to the LDAP Groups tab. Find out the Secure Identifier (SID) with the command:
 
     sudo net getlocalsid
 
-Passen Sie die Einstellungen der LDAP-Gruppe wie folgt an:
+Adjust the LDAP group settings as follows:
 
-| | | Beispiel |
+| | | Example |
 --- | --- | ---
 User DN | `cn={login},ou=users,dc=nodomain` | `cn={login},ou=users,dc=nodomain`
-gidNumber | _Gruppennummer_ | `100`
+gidNumber | _Group number_ | `100`
 sambaSID | _SID_`-{uidnumber*2+1001}` | `S-1-5-21-123456789-1234567890-1234567890-{uidnumber*2+1001}`
-LDAP-Server | _den soeben erstellten Server auswählen_ | Lokaler LDAP-Server
+LDAP-Server | _select the server you just created_ | Local LDAP Server
 loginShell | `/bin/false` | `/bin/false`
 sambaPrimaryGruopSID | _SID_`-1000` | `S-1-5-21-123456789-1234567890-1234567890-1000`
 
-Aktivieren Sie auf dem Tab “LDAP-Gruppen” unten die LDAP-Authentifizierung. Wechseln Sie dann zur Seite Benutzer – Benutzer und bearbeiten der Reihe nach die Benutzenden. Schreiben Sie bei jedem Benutzenden die LDAP-Konfiguration.
+Further down on the LDAP Groups tab, enable LDAP authentication. Then go to the Users page – Users and edit the users one by one. Write the LDAP configuration for each user.
 
-Passen Sie die Konfiguration der Webanwendung unter `/var/lib/tomcat9/webapps/kitodo##3.2/WEB-INF/classes/kitodo_config.properties` an: Ändern Sie die Zeile `ldap_use` auf den Wert `true`.
+Adjust the configuration of the web application under `/var/lib/tomcat9/webapps/kitodo##3.2/WEB-INF/classes/kitodo_config.properties`: Change the line `ldap_use` to the value `true`.
