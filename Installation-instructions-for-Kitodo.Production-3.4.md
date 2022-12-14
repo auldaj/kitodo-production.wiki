@@ -195,22 +195,22 @@ valid users = %S
 guest ok = no
 inherit permissions = yes
 ```
-Passen Sie die Konfiguration des Name Service Switch, `/etc/nsswitch.conf` an:
-Ergänzen Sie die Zeile `passwd:` um das Argument `ldap`:
+Edit the Name Service Switch config file `/etc/nsswitch.conf:` Add the argument `ldap:` to the `passwd:` line.
 
     passwd:         compat systemd ldap
 
-Setzen Sie in Samba das LDAP-Passwort:
+In Samba, set the LDAP-Password:
 
-    sudo smbpasswd -w 'LDAP-Admin-Passwort'
+    sudo smbpasswd -w 'LDAP-Admin-Password'
 
-Starten Sie die Samba-Dienste neu:
+Restart the Samba services:
 
     sudo systemctl restart smbd nmbd
 
-## 9. Programmordner und -dateien erstellen
+## 9. Create program folders and files
 
-Laden Sie die Software, die Module und die Konfigurationsdateien herunter, erstellen Sie einen Programmordner, entpacken Sie die Module und Konfigurationsdateien. Den metadata-Ordner legen Sie auf die Datenpartition. Vergeben Sie die notwendigen Berechtigungen:
+Download the software, modules and configuration files, create a program folder, unzip the modules and configuration files. Place the metadata folder on the data partition. Assign the necessary permissions:
+
 ```sh
 wget https://github.com/kitodo/kitodo-production/releases/download/kitodo-production-3.4.0/kitodo-3.4.0.war
 wget https://github.com/kitodo/kitodo-production/releases/download/kitodo-production-3.4.0/kitodo_3-4-0_config_modules.zip
@@ -223,11 +223,11 @@ cd /usr/local/kitodo
 sudo mv metadata /mnt/data
 sudo ln -s /mnt/data/metadata
 sudo mkdir logs temp
-# sudo chown -R ‹Admin-Benutzer›:users config messages rulesets xslt #optional
+# sudo chown -R ‹Admin-User›:users config messages rulesets xslt #optional
 sudo chown -R tomcat9:tomcat9 diagrams logs metadata temp users 
 ```
 
-## 10. Skripte konfigurieren
+## 10. Configure scripts
 ```
 sudo dos2unix scripts/*.sh
 sudo chown tomcat9 scripts/*.sh
